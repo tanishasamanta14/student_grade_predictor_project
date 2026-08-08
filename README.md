@@ -17,7 +17,7 @@
 
 <br>
 
-[📊 View Results](#-results--model-performance) · [🚀 Quick Start](#-quick-start) · [📁 Project Structure](#-project-structure) · [🔍 Analysis](#-exploratory-data-analysis)
+[📊 View Results](#-results--model-performance) · [🚀 Quick Start](#-quick-start) · [📁 Project Structure](#-project-structure) · [🔍 Analysis](#-exploratory-data-analysis) · [🌐 Deploy](#-deployment-guide)
 
 </div>
 
@@ -342,6 +342,276 @@ Risk Distribution (Test Set: 79 Students)
 </td>
 </tr>
 </table>
+
+---
+
+## 🚀 Deployment Guide
+
+Want to make this project accessible to others? Here are **4 ways to deploy** — from easiest to most production-ready:
+
+---
+
+### 🟢 Option 1: Streamlit App (Easiest — Recommended for Beginners)
+
+Deploy an interactive web dashboard in **under 5 minutes**.
+
+<details>
+<summary><b>📋 Click for full Streamlit setup</b></summary>
+
+**1. Install Streamlit:**
+```bash
+pip install streamlit
+```
+
+**2. Create `app.py`:**
+```python
+import streamlit as st
+import pandas as pd
+import numpy as np
+from student_grade_prediction import StudentGradePredictor
+
+st.set_page_config(page_title="🎓 Student Grade Predictor", layout="wide")
+st.title("🎓 Student Grade Prediction System")
+st.markdown("Predict student performance using Machine Learning")
+
+# Sidebar for student input
+st.sidebar.header("📝 Enter Student Details")
+age = st.sidebar.slider("Age", 15, 22, 17)
+studytime = st.sidebar.selectbox("Weekly Study Time", [1, 2, 3, 4],
+    format_func=lambda x: {1: "<2 hrs", 2: "2-5 hrs", 3: "5-10 hrs", 4: ">10 hrs"}[x])
+failures = st.sidebar.selectbox("Past Failures", [0, 1, 2, 3])
+absences = st.sidebar.slider("Number of Absences", 0, 93, 5)
+
+# Train model & show results
+predictor = StudentGradePredictor()
+df = predictor.load_data('student-mat.csv')
+
+if df is not None:
+    col1, col2 = st.columns(2)
+    with col1:
+        st.image("data_exploration.png", caption="Data Exploration")
+    with col2:
+        st.image("model_performance.png", caption="Model Performance")
+    st.image("feature_importance.png", caption="Feature Importance Analysis")
+```
+
+**3. Run locally:**
+```bash
+streamlit run app.py
+```
+
+**4. Deploy to Streamlit Cloud (free):**
+- Push your code to GitHub
+- Go to [share.streamlit.io](https://share.streamlit.io)
+- Connect your GitHub repo → Select `app.py` → Click **Deploy**
+
+🔗 Your app will be live at: `https://your-app-name.streamlit.app`
+
+</details>
+
+---
+
+### 🔵 Option 2: Flask REST API
+
+Expose the model as a **REST API** for integration with other apps.
+
+<details>
+<summary><b>📋 Click for full Flask API setup</b></summary>
+
+**1. Install Flask:**
+```bash
+pip install flask flask-cors
+```
+
+**2. Create `api.py`:**
+```python
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+import pandas as pd
+import numpy as np
+from student_grade_prediction import StudentGradePredictor
+
+app = Flask(__name__)
+CORS(app)
+
+# Train model on startup
+predictor = StudentGradePredictor()
+df = predictor.load_data('student-mat.csv')
+df_processed = predictor.preprocess_data(df, is_training=True)
+X, y = predictor.prepare_features(df_processed)
+
+from sklearn.model_selection import train_test_split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+predictor.scaler.fit(X_train)
+X_train_scaled = predictor.scaler.transform(X_train)
+predictor.train_models(X_train_scaled, y_train)
+
+@app.route('/predict', methods=['POST'])
+def predict():
+    data = request.json
+    # Process input and return prediction
+    prediction = float(predictor.best_model.predict([list(data.values())])[0])
+    risk = "HIGH RISK" if prediction < 10 else "MODERATE RISK" if prediction < 12 else "LOW RISK"
+    return jsonify({
+        'predicted_grade': round(prediction, 2),
+        'risk_level': risk,
+        'model_used': predictor.best_model_name
+    })
+
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({'status': 'healthy', 'model': predictor.best_model_name})
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)
+```
+
+**3. Run the API:**
+```bash
+python api.py
+```
+
+**4. Test the API:**
+```bash
+curl http://localhost:5000/health
+```
+
+</details>
+
+---
+
+### 🟣 Option 3: Docker Container
+
+Package everything into a **portable Docker container**.
+
+<details>
+<summary><b>📋 Click for full Docker setup</b></summary>
+
+**1. Create `Dockerfile`:**
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+ENV PYTHONIOENCODING=utf-8
+ENV MPLBACKEND=Agg
+
+EXPOSE 8501
+
+CMD ["python", "student_grade_prediction.py"]
+```
+
+**2. Build & Run:**
+```bash
+# Build the image
+docker build -t student-grade-predictor .
+
+# Run the container
+docker run -p 8501:8501 student-grade-predictor
+```
+
+**3. For Streamlit deployment with Docker:**
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt streamlit
+
+COPY . .
+
+EXPOSE 8501
+
+CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+```
+
+</details>
+
+---
+
+### 🟠 Option 4: Cloud Platforms (Render / Heroku / Railway)
+
+Deploy to the cloud for **public access**.
+
+<details>
+<summary><b>📋 Click for cloud deployment steps</b></summary>
+
+#### Deploy to Render (Free Tier Available)
+
+**1. Create `render.yaml`:**
+```yaml
+services:
+  - type: web
+    name: student-grade-predictor
+    runtime: python
+    buildCommand: pip install -r requirements.txt && pip install streamlit
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: PYTHONIOENCODING
+        value: utf-8
+```
+
+**2. Steps:**
+- Push code to GitHub
+- Go to [render.com](https://render.com) → **New Web Service**
+- Connect your GitHub repo
+- Render auto-detects `render.yaml` → Click **Deploy**
+
+#### Deploy to Heroku
+
+**1. Create `Procfile`:**
+```
+web: streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+```
+
+**2. Create `setup.sh`:**
+```bash
+mkdir -p ~/.streamlit/
+echo "[server]
+headless = true
+port = $PORT
+enableCORS = false
+" > ~/.streamlit/config.toml
+```
+
+**3. Deploy:**
+```bash
+heroku login
+heroku create student-grade-predictor
+git push heroku main
+```
+
+#### Deploy to Railway
+
+- Go to [railway.app](https://railway.app)
+- Click **New Project** → **Deploy from GitHub**
+- Select your repo → Railway auto-deploys! 🚀
+
+</details>
+
+---
+
+### 📊 Deployment Comparison
+
+<div align="center">
+
+| Platform | Difficulty | Free Tier | Best For |
+|:--------:|:----------:|:---------:|----------|
+| 🟢 **Streamlit Cloud** | ⭐ Easy | ✅ Yes | Interactive dashboards, quick demos |
+| 🔵 **Flask API** | ⭐⭐ Medium | — | Backend integration, microservices |
+| 🟣 **Docker** | ⭐⭐ Medium | — | Consistent environments, team sharing |
+| 🟠 **Render** | ⭐ Easy | ✅ Yes | Production web apps, auto-deploy |
+| 🟠 **Heroku** | ⭐⭐ Medium | ⚠️ Limited | Production apps, add-ons ecosystem |
+| 🟠 **Railway** | ⭐ Easy | ✅ Yes | Fast prototyping, instant deploy |
+
+</div>
+
+> 💡 **Recommendation:** Start with **Streamlit Cloud** for the fastest deployment. Move to **Docker + Render** when you need production-grade hosting.
 
 ---
 
