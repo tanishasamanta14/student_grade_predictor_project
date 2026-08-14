@@ -16,10 +16,25 @@
 > **An end-to-end Machine Learning pipeline that predicts student final grades and identifies at-risk students using real-world academic data from Portuguese secondary schools.**
 
 <br>
-
-[📊 View Results](#-results--model-performance) · [🚀 Quick Start](#-quick-start) · [📁 Project Structure](#-project-structure) · [🔍 Analysis](#-exploratory-data-analysis) · [🌐 Deploy](#-deployment-guide)
-
 </div>
+
+---
+
+## 📋 Table of Contents
+
+1. [Executive Summary & Problem Statement](#-problem-statement)
+2. [End-to-End System Architecture & Workflow](#-architecture)
+3. [Project Folder & File Map](#-project-structure)
+4. [Installation & Setup Guide](#-quick-start)
+5. [Complete Feature Breakdown & Dataset Overview](#-dataset-overview)
+6. [Exploratory Data Analysis & Visualizations](#-exploratory-data-analysis)
+7. [Model Training & Evaluation Modules](#-model-training--evaluation)
+8. [Results & Feature Verification Matrix](#-results--model-performance)
+9. [Feature Importance Analysis](#-feature-importance-analysis)
+10. [At-Risk Student Identification](#️-at-risk-student-identification)
+11. [Key Insights & Recommendations](#-key-insights--recommendations)
+12. [Deployment Strategy](#-deployment-guide)
+13. [Tech Stack & Architecture Components](#️-tech-stack)
 
 ---
 
