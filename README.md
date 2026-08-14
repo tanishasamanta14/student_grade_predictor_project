@@ -66,6 +66,38 @@ Early identification of students who may struggle academically is critical for e
 └─────────────────────────────────────────────────────────────────┘
 ```
 
+### 🔄 Workflow & Use Case Diagram
+
+```mermaid
+graph TD
+    %% Users / Actors
+    Student([👨‍🎓 Student])
+    Teacher([👨‍🏫 Educator / Admin])
+    
+    %% Main System
+    subgraph "Student Grade Prediction System"
+        UI[🖥️ Dashboard / Web UI]
+        API[⚡ REST API]
+        
+        subgraph "Machine Learning Engine"
+            Data[📊 Data Processor]
+            Model[🧠 Random Forest Model]
+            Risk[🎯 Risk Analyzer]
+        end
+    end
+    
+    %% User Interactions
+    Teacher -->|Inputs student data| UI
+    Student -->|Views prediction & insights| UI
+    
+    %% System Flow
+    UI <-->|JSON Requests| API
+    API -->|Raw Student Features| Data
+    Data -->|Encoded & Scaled Features| Model
+    Model -->|Predicted Final Grade| Risk
+    Risk -->|Risk Level Classification| API
+```
+
 ---
 
 ## 📁 Project Structure
